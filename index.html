@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍕 Pizza-Teig Rezeptsammlung nach Mehlsorten</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .flour-card { transition: all 0.3s ease; }
+        .flour-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .hidden-card { display: none !important; }
+        .highlight { background-color: #fef08a; padding: 1px 3px; border-radius: 3px; }
+        .recipe-row:hover { background-color: rgba(251, 146, 60, 0.08); }
+        @media print { .no-print { display: none; } }
+        html { scroll-behavior: smooth; }
+        .badge-water-cold { background-color: #bfdbfe; color: #1e40af; }
+        .badge-water-warm { background-color: #fecaca; color: #991b1b; }
+        .badge-water-unknown { background-color: #e5e7eb; color: #374151; }
+    </style>
+</head>
+<body class="bg-base-200 min-h-screen">
+
+<!-- Navbar -->
+<div class="navbar bg-orange-600 text-white shadow-lg sticky top-0 z-50 no-print">
+    <div class="flex-1">
+        <span class="text-2xl mr-2">🍕</span>
+        <span class="font-bold text-lg">Pizza-Teig Rezeptsammlung</span>
+    </div>
+    <div class="flex-none gap-2">
+        <button class="btn btn-ghost btn-sm text-white" onclick="expandAll()">📖 Alle öffnen</button>
+        <button class="btn btn-ghost btn-sm text-white" onclick="collapseAll()">📕 Alle schliessen</button>
+        <button class="btn btn-ghost btn-sm text-white" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+</div>
+
+<div class="container mx-auto px-4 py-6 max-w-7xl">
+
+    <!-- Search & Filter Bar -->
+    <div class="card bg-white shadow-xl mb-6 no-print">
+        <div class="card-body p-4">
+            <div class="flex flex-wrap gap-4 items-end">
+                <div class="form-control flex-1 min-w-[250px]">
+                    <label class="label"><span class="label-text font-semibold">🔍 Volltextsuche</span></label>
+                    <input type="text" id="searchInput" placeholder="z.B. Manitoba, Kühlschrank, Sauerteig, vegan..." 
+                           class="input input-bordered input-warning w-full" oninput="filterCards()">
+                </div>
+                <div class="form-control min-w-[180px]">
+                    <label class="label"><span class="label-text font-semibold">⏱️ Ruhezeit</span></label>
+                    <select id="timeFilter" class="select select-bordered select-warning" onchange="filterCards()">
+                        <option value="">Alle</option>
+                        <option value="kurz">Kurz (≤3 Std.)</option>
+                        <option value="mittel">Mittel (4–12 Std.)</option>
+                        <option value="lang">Lang (12–48 Std.)</option>
+                    </select>
+                </div>
+                <div class="form-control min-w-[180px]">
+                    <label class="label"><span class="label-text font-semibold">🌡️ Wassertemperatur</span></label>
+                    <select id="waterFilter" class="select select-bordered select-warning" onchange="filterCards()">
+                        <option value="">Alle</option>
+                        <option value="kalt">Kalt</option>
+                        <option value="warm">Warm / Lauwarm</option>
+                    </select>
+                </div>
+                <div class="form-control min-w-[180px]">
+                    <label class="label"><span class="label-text font-semibold">🍞 Hefetyp</span></label>
+                    <select id="yeastFilter" class="select select-bordered select-warning" onchange="filterCards()">
+                        <option value="">Alle</option>
+                        <option value="frisch">Frischhefe</option>
+                        <option value="trocken">Trockenhefe</option>
+                        <option value="sauerteig">Lievito Madre / Sauerteig</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline btn-warning" onclick="resetFilters()">✖ Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="flex flex-wrap gap-2 mb-6 no-print justify-center">
+        <a href="#tipo00" class="btn btn-sm bg-red-100 hover:bg-red-200 text-red-800 border-red-300">Tipo 00</a>
+        <a href="#tipo0" class="btn btn-sm bg-orange-100 hover:bg-orange-200 text-orange-800 border-orange-300">Tipo 0</a>
+        <a href="#tipo1" class="btn btn-sm bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300">Tipo 1</a>
+        <a href="#tipo2" class="btn btn-sm bg-yellow-100 hover:bg-yellow-200 text-yellow-800 border-yellow-300">Tipo 2</a>
+        <a href="#manitoba" class="btn btn-sm bg-green-100 hover:bg-green-200 text-green-800 border-green-300">Manitoba</a>
+        <a href="#napule" class="btn btn-sm bg-teal-100 hover:bg-teal-200 text-teal-800 border-teal-300">Verace Napule</a>
+        <a href="#vollkorn" class="btn btn-sm bg-lime-100 hover:bg-lime-200 text-lime-800 border-lime-300">Vollkorn / Dinkel</a>
+        <a href="#mehrmischung" class="btn btn-sm bg-purple-100 hover:bg-purple-200 text-purple-800 border-purple-300">Mehlmischungen (IT)</a>
+        <a href="#standard" class="btn btn-sm bg-blue-100 hover:bg-blue-200 text-blue-800 border-blue-300">Standard Haushaltsmehl</a>
+        <a href="#glutenfrei" class="btn btn-sm bg-pink-100 hover:bg-pink-200 text-pink-800 border-pink-300">Glutenfrei</a>
+        <a href="#napoletana" class="btn btn-sm bg-gradient-to-r from-orange-400 to-red-500 text-white border-red-400 font-bold shadow-md hover:shadow-lg">🇮🇹 Pizza Napoletana Guide</a>
+    </div>
+
+    <!-- Info Banner -->
+    <div class="alert bg-orange-50 border-orange-300 mb-6">
+        <div>
+            <span class="text-2xl">💡</span>
+            <div>
+                <h3 class="font-bold text-orange-800">Grundregel Hefe & Ruhezeit</h3>
+                <p class="text-sm text-orange-700">Weniger Hefe = längere Ruhezeit = besserer Geschmack & Verdaulichkeit. 
+                Für <strong>kurze Ruhezeiten (2–3 Std.)</strong> brauchst du 10–25 g Frischhefe pro kg Mehl. 
+                Für <strong>lange Ruhezeiten (12–48 Std.)</strong> reichen nur 0,5–3 g Frischhefe pro kg Mehl.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Water Temperature Info -->
+    <div class="alert bg-blue-50 border-blue-300 mb-6">
+        <div>
+            <span class="text-2xl">🌡️</span>
+            <div>
+                <h3 class="font-bold text-blue-800">Grundregel Wassertemperatur</h3>
+                <p class="text-sm text-blue-700">
+                    <span class="badge badge-sm badge-water-cold mr-1">kalt (4–10°C)</span> Kaltes Wasser verlangsamt die Hefe-Aktivität → ideal für <strong>Langzeitgare</strong> (12–48 Std. im Kühlschrank). Ergibt komplexere Aromen.<br>
+                    <span class="badge badge-sm badge-water-warm mr-1">lauwarm (20–22°C)</span> Raumtemperiertes Wasser aktiviert die Hefe schneller → ideal für <strong>Kurzzeitgare</strong> (2–3 Std. bei Raumtemperatur).<br>
+                    <span class="badge badge-sm" style="background-color:#fecaca;color:#991b1b;">warm (37–43°C)</span> Warmes Wasser aktiviert Trockenhefe am schnellsten → nur zum <strong>Auflösen von Trockenhefe</strong> empfohlen. Nie über 45°C – das tötet die Hefe!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TIPO 00 ===================== -->
+    <div id="tipo00" class="flour-card card bg-white shadow-xl mb-6" data-flour="tipo00" data-time="kurz mittel lang" data-water="kalt warm" data-yeast="frisch trocken">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-tipo00')">
+                <div class="badge badge-lg bg-red-500 text-white font-bold px-4 py-3 text-lg">Tipo 00</div>
+                <div>
+                    <h2 class="card-title text-xl">Mehltyp 00 – Feinstes Pizzamehl</h2>
+                    <p class="text-sm text-gray-500">Protein: 9–11% | Hydratation: 55–60% | Ideal für neapolitanische, dünne & knusprige Pizza</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-tipo00">▼</span>
+            </div>
+            <div id="sec-tipo00" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-red-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Kurzzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Tipo 00</td>
+                                <td>20–25 g Frischhefe<br><span class="text-xs">(oder 7–8 g Trockenhefe)</span></td>
+                                <td>550–600 ml<br><span class="badge badge-sm badge-water-warm">lauwarm (20–22°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-warning">2–3 Std.</span> Raumtemp.</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Langzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Tipo 00</td>
+                                <td>2–3 g Frischhefe<br><span class="text-xs">(oder 1 g Trockenhefe)</span></td>
+                                <td>550–600 ml<br><span class="badge badge-sm badge-water-cold">kalt (4–10°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-success">8–12 Std.</span> RT<br><span class="badge badge-info">12–24 Std.</span> Kühlschrank</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">u'Vesuvio Profirezept<br><span class="text-xs text-gray-400">Meyerhans Mühlen</span></td>
+                                <td>1 kg Tipo 00<br><span class="text-xs">(13,7% Protein)</span></td>
+                                <td>2–6 g Hefe*<br><span class="text-xs">*je nach Temperatur</span></td>
+                                <td>650 ml<br><span class="badge badge-sm badge-water-warm">Raumtemp. (18–22°C)</span></td>
+                                <td>25 g</td>
+                                <td>–</td>
+                                <td><span class="badge badge-warning">10 Min.</span> dann portionieren</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Pizza Margherita<br><span class="text-xs text-gray-400">Das erste Kochbuch, S.142</span></td>
+                                <td>200 g Tipo 00</td>
+                                <td>½ Würfel Frischhefe<br><span class="text-xs">(ca. 20 g)</span></td>
+                                <td>ca. 75 ml<br><span class="badge badge-sm badge-water-warm">lauwarm</span></td>
+                                <td>1 TL</td>
+                                <td>1 EL Olivenöl, 1 Prise Zucker</td>
+                                <td><span class="badge badge-warning">1 Std.</span> warm, zugedeckt</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-red-50 p-3 rounded-lg">
+                    <strong>📝 Hinweis:</strong> Tipo 00 ist das feinste Mehl, nimmt weniger Wasser auf und lässt sich leicht verarbeiten. Ideal für dünne, knusprige Pizzen im neapolitanischen Stil. Bei Raumtemperatur reichen auch kürzere Ruhezeiten.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TIPO 0 ===================== -->
+    <div id="tipo0" class="flour-card card bg-white shadow-xl mb-6" data-flour="tipo0" data-time="kurz mittel lang" data-water="kalt" data-yeast="frisch trocken">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-tipo0')">
+                <div class="badge badge-lg bg-orange-500 text-white font-bold px-4 py-3 text-lg">Tipo 0</div>
+                <div>
+                    <h2 class="card-title text-xl">Mehltyp 0 – Klassisch Neapolitanisch</h2>
+                    <p class="text-sm text-gray-500">Protein: 11–12% | Hydratation: 60–65% | Festerer Teig, gute Struktur</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-tipo0">▼</span>
+            </div>
+            <div id="sec-tipo0" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-orange-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Kurzzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Tipo 0</td>
+                                <td>15–20 g Frischhefe<br><span class="text-xs">(oder 5–6 g Trockenhefe)</span></td>
+                                <td>600–650 ml<br><span class="badge badge-sm badge-water-warm">lauwarm (20–22°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-warning">2–3 Std.</span> Raumtemp.</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Langzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Tipo 0</td>
+                                <td>1–2 g Frischhefe<br><span class="text-xs">(oder 0,5–1 g Trockenhefe)</span></td>
+                                <td>600–650 ml<br><span class="badge badge-sm badge-water-cold">kalt (4–10°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-info">12–24 Std.</span> Kühlschrank</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Masaniello Profirezept<br><span class="text-xs text-gray-400">Meyerhans Mühlen</span></td>
+                                <td>1 kg Tipo 0<br><span class="text-xs">(13,7% Protein)</span></td>
+                                <td>2–6 g Hefe*<br><span class="text-xs">*je nach Temperatur</span></td>
+                                <td>650 ml<br><span class="badge badge-sm badge-water-warm">Raumtemp. (18–22°C)</span></td>
+                                <td>25 g</td>
+                                <td>–</td>
+                                <td><span class="badge badge-warning">10 Min.</span> dann portionieren</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-orange-50 p-3 rounded-lg">
+                    <strong>📝 Hinweis:</strong> Tipo 0 enthält mehr Gluten als Tipo 00 und braucht etwas längere Ruhezeiten. Ergibt einen elastischeren, luftigeren Teig. Gut für Pizzen mit mehr Struktur und leicht dickerem Boden.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TIPO 1 ===================== -->
+    <div id="tipo1" class="flour-card card bg-white shadow-xl mb-6" data-flour="tipo1" data-time="kurz lang" data-water="" data-yeast="frisch trocken">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-tipo1')">
+                <div class="badge badge-lg bg-amber-500 text-white font-bold px-4 py-3 text-lg">Tipo 1</div>
+                <div>
+                    <h2 class="card-title text-xl">Mehltyp 1 – Rustikal & Gesündeste Wahl</h2>
+                    <p class="text-sm text-gray-500">Protein: 12–13% | Hydratation: 65–70% | Mehr Ballaststoffe, robuster Teig</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-tipo1">▼</span>
+            </div>
+            <div id="sec-tipo1" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-amber-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Kurzzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Tipo 1</td>
+                                <td>10–15 g Frischhefe<br><span class="text-xs">(oder 4–5 g Trockenhefe)</span></td>
+                                <td>650–700 ml<br><span class="badge badge-sm badge-water-warm">lauwarm (20–22°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-warning">2–3 Std.</span> Raumtemp.</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Langzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Tipo 1</td>
+                                <td>0,5–2 g Frischhefe<br><span class="text-xs">(oder 0,25–0,5 g Trockenhefe)</span></td>
+                                <td>650–700 ml<br><span class="badge badge-sm badge-water-cold">kalt (4–10°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-info">24+ Std.</span> Kühlschrank</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-amber-50 p-3 rounded-lg">
+                    <strong>📝 Hinweis:</strong> Tipo 1 ist das <strong>gesündeste Pizzamehl</strong>: mehr Vollkornbestandteile, stabilerer Blutzucker, bessere Verdauung. Gärung verläuft langsamer – ideal für lange Kühlschrankgare. Ergibt rustikale Pizza mit mehr Biss.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== TIPO 2 ===================== -->
+    <div id="tipo2" class="flour-card card bg-white shadow-xl mb-6" data-flour="tipo2" data-time="lang" data-water="kalt" data-yeast="frisch sauerteig">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-tipo2')">
+                <div class="badge badge-lg bg-yellow-600 text-white font-bold px-4 py-3 text-lg">Tipo 2</div>
+                <div>
+                    <h2 class="card-title text-xl">Mehltyp 2 – Semi-Integrale</h2>
+                    <p class="text-sm text-gray-500">Grobkörniger, ballaststoffreich | Oft in Mischungen mit Farro, Enkir, Kichererbsenmehl</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-tipo2">▼</span>
+            </div>
+            <div id="sec-tipo2" class="mt-4">
+                <p class="text-sm text-gray-500 mb-3 italic">Tipo 2 wird in den professionellen italienischen Rezepten hauptsächlich in Mehlmischungen verwendet – siehe auch Abschnitt «Mehlmischungen (IT)».</p>
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-yellow-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehlmischung</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Vegan Teglia (Lievito Madre)<br><span class="text-xs text-gray-400">Cookbook Pizza, S.167</span></td>
+                                <td>700 g Tipo 2<br>100 g Kichererbsen<br>100 g Farro integrale<br>100 g <strong>Enkir</strong></td>
+                                <td>200 g Lievito Madre<br><span class="text-xs">(aufgefrischt)</span></td>
+                                <td>700 g<br><span class="badge badge-sm badge-water-cold">kalt</span></td>
+                                <td>20 g</td>
+                                <td>20 g Olivenöl</td>
+                                <td><span class="badge badge-warning">30 Min.</span> RT<br><span class="badge badge-info">12 Std.</span> Kühlschrank<br><span class="badge badge-success">6 Std.</span> Lievitazione</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MANITOBA ===================== -->
+    <div id="manitoba" class="flour-card card bg-white shadow-xl mb-6" data-flour="manitoba" data-time="kurz lang" data-water="kalt" data-yeast="frisch trocken">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-manitoba')">
+                <div class="badge badge-lg bg-green-600 text-white font-bold px-4 py-3 text-lg">Manitoba</div>
+                <div>
+                    <h2 class="card-title text-xl">Manitoba-Mehl – Starkes Mehl für Langzeitgare</h2>
+                    <p class="text-sm text-gray-500">Protein: 13–15% | Hydratation: 65–75% | Hoher Glutenanteil, sehr elastisch</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-manitoba">▼</span>
+            </div>
+            <div id="sec-manitoba" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-green-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Kurzzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Manitoba</td>
+                                <td>15–20 g Frischhefe<br><span class="text-xs">(oder 5–6 g Trockenhefe)</span></td>
+                                <td>650–750 ml<br><span class="badge badge-sm badge-water-warm">lauwarm (20–22°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-warning">2–3 Std.</span> Raumtemp.</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Richtlinie – Langzeitgare<br><span class="text-xs text-gray-400">Pizza Mehl Guide</span></td>
+                                <td>1 kg Manitoba</td>
+                                <td>1–2 g Frischhefe<br><span class="text-xs">(oder 0,5–1 g Trockenhefe)</span></td>
+                                <td>650–750 ml<br><span class="badge badge-sm badge-water-cold">kalt (4–10°C)</span></td>
+                                <td>–</td>
+                                <td>–</td>
+                                <td><span class="badge badge-info">12–48 Std.</span> Kühlschrank</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-green-50 p-3 rounded-lg">
+                    <strong>📝 Hinweis:</strong> Manitoba ist <strong>ideal für kalte Fermentation im Kühlschrank</strong> (12–48 Std.). Der hohe Proteingehalt hält den Teig auch nach langer Gärung elastisch und stabil. Für schnelle Pizzen (unter 8 Std.) ist Manitoba weniger geeignet – der Teig kann zu fest werden.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== VERACE NAPULE ===================== -->
+    <div id="napule" class="flour-card card bg-white shadow-xl mb-6" data-flour="napule" data-time="lang" data-water="kalt" data-yeast="frisch trocken">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-napule')">
+                <div class="badge badge-lg bg-teal-600 text-white font-bold px-4 py-3 text-lg">Verace Napule</div>
+                <div>
+                    <h2 class="card-title text-xl">Verace Napule – Typisch Neapolitanisch (FIMP)</h2>
+                    <p class="text-sm text-gray-500">13,7% Protein | Profi-Fermentationskneten | Von Meyerhans Mühlen AG</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-napule">▼</span>
+            </div>
+            <div id="sec-napule" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-teal-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Profirezept – Fermentationskneten<br><span class="text-xs text-gray-400">Datenblatt Napule</span></td>
+                                <td>1 kg Verace Napule<br><span class="text-xs">(13,7% Protein)</span></td>
+                                <td>6 g Frischhefe<br><span class="text-xs">(oder 2 g Trockenhefe)</span></td>
+                                <td>650 ml total:<br>
+                                    <span class="text-xs">
+                                    Phase 1: 520 ml<br>
+                                    Phase 3: 130 ml
+                                    </span><br>
+                                    <span class="badge badge-sm badge-water-warm">Raumtemp. (18–22°C)</span>
+                                </td>
+                                <td>25 g</td>
+                                <td>Olivenöl zum Bestreichen</td>
+                                <td>
+                                    <span class="badge badge-success">5–6 Std.</span> ruhen<br>
+                                    Kugeln à 280 g formen<br>
+                                    <span class="badge badge-warning">2–3 Std.</span> zugedeckt<br>
+                                    <span class="text-xs">oder Kühlschrank 4–5°C</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-teal-50 p-3 rounded-lg">
+                    <strong>📝 Fermentationskneten (3 Phasen):</strong><br>
+                    <strong>1.</strong> 520 ml Wasser + 330 g Mehl → 10 Min. kneten, 5–7 Min. Pause<br>
+                    <strong>2.</strong> 330 g Mehl + Hefe → 10 Min. kneten, 5–7 Min. Pause<br>
+                    <strong>3.</strong> Restliches Mehl + 25 g Salz + 130 ml Wasser → 10 Min. kneten<br>
+                    Ca. 3 Std. vor Verarbeitung aus dem Kühlschrank nehmen.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== VOLLKORN / DINKEL ===================== -->
+    <div id="vollkorn" class="flour-card card bg-white shadow-xl mb-6" data-flour="vollkorn dinkel" data-time="kurz lang" data-water="warm" data-yeast="trocken sauerteig">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-vollkorn')">
+                <div class="badge badge-lg bg-lime-600 text-white font-bold px-4 py-3 text-lg">Vollkorn / Dinkel</div>
+                <div>
+                    <h2 class="card-title text-xl">Vollkorn- & Dinkelmehl – Gesund & Bekömmlich</h2>
+                    <p class="text-sm text-gray-500">Weniger Gluten als Weizen | Ballaststoffreich | Ideal mit langer Fermentation</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-vollkorn">▼</span>
+            </div>
+            <div id="sec-vollkorn" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-lime-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Gesunder Pizzateig<br><span class="text-xs text-gray-400">gesunder Pizza Teig2</span></td>
+                                <td>2½ Tassen Vollkornmehl<br><span class="text-xs">(oder Dinkelmehl)</span></td>
+                                <td>1 TL Trockenhefe<br><span class="text-xs">(oder Sauerteigstarter)</span></td>
+                                <td>1 Tasse (ca. 240 ml)<br><span class="badge badge-sm badge-water-warm">warm (37–43°C)</span></td>
+                                <td>1 TL</td>
+                                <td>2 EL Olivenöl<br>1 TL Honig/Ahornsirup<br><span class="text-xs">Optional: Leinsamen, Chiasamen</span></td>
+                                <td><span class="badge badge-warning">1–1,5 Std.</span> warm, RT<br>
+                                    <em>oder für beste Bekömmlichkeit:</em><br>
+                                    <span class="badge badge-info">12–24 Std.</span> Kühlschrank
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-lime-50 p-3 rounded-lg">
+                    <strong>📝 Tipp Bekömmlichkeit:</strong> Weniger Hefe + längere Gärung (24 Std. im Kühlschrank) = leichter verdaulich. Die Langzeitfermentation baut komplexe Kohlenhydrate und Gluten ab. Dinkel enthält natürlich weniger Gluten als Weizen.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== MEHLMISCHUNGEN (IT) ===================== -->
+    <div id="mehrmischung" class="flour-card card bg-white shadow-xl mb-6" data-flour="tipo0 tipo2 farro enkir biga poolish" data-time="lang" data-water="kalt" data-yeast="frisch sauerteig">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-mischung')">
+                <div class="badge badge-lg bg-purple-600 text-white font-bold px-4 py-3 text-lg">Mischungen</div>
+                <div>
+                    <h2 class="card-title text-xl">Italienische Profi-Mehlmischungen (Farro, Enkir, Tipo 2 & 0)</h2>
+                    <p class="text-sm text-gray-500">Aus «Le Basi della Pizza Homemade» | Langzeitfermentation | Methoden: Direkt, Biga, Poolish</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-mischung">▼</span>
+            </div>
+            <div id="sec-mischung" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full text-sm">
+                        <thead>
+                            <tr class="bg-purple-50">
+                                <th>Rezept</th>
+                                <th>Methode</th>
+                                <th>Mehlmischung (total)</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit (gesamt)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Pizza tonda artigianale<br><span class="text-xs text-gray-400">Ricetta 1, S.165</span></td>
+                                <td>Direkt,<br>Langzeitferm.</td>
+                                <td>600 g Tipo 0<br>200 g Farro bianco<br>200 g Tipo 2</td>
+                                <td>4 g Frischhefe</td>
+                                <td>700 g (70%)<br><span class="badge badge-sm badge-water-cold">kalt</span></td>
+                                <td>20 g</td>
+                                <td>15 g Olivenöl</td>
+                                <td><span class="badge badge-info">24 Std.</span> Kühlschrank<br><span class="badge badge-success">4 Std.</span> RT Appretto<br><em>Resa: 10 Pizze à 250 g</em></td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Pizza bianca rustica alla pala<br><span class="text-xs text-gray-400">Ricetta 3, S.169</span></td>
+                                <td>Indirekt<br>(Biga 24h)</td>
+                                <td><strong>Biga:</strong> 500 g Tipo 0 forte (15% Prot.)<br><strong>Impasto:</strong> 50 g Enkir integrale<br>200 g Farro bianco<br>250 g Tipo 2</td>
+                                <td><strong>Biga:</strong> 5 g<br><strong>Impasto:</strong> 1 g<br><span class="text-xs">Frischhefe</span></td>
+                                <td><strong>Biga:</strong> 250 g<br><strong>Impasto:</strong> 550 g (80%)<br><span class="badge badge-sm badge-water-cold">kalt</span></td>
+                                <td>20 g</td>
+                                <td>30 g Olivenöl<br>10 g Malz</td>
+                                <td><span class="badge badge-info">24 Std.</span> Biga Kühlschrank<br><span class="badge badge-success">4 Std.</span> Puntata RT<br><span class="badge badge-warning">3 Std.</span> Panetti<br><em>Resa: 4 Pale à 400 g</em></td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Pizza gourmet in padella<br><span class="text-xs text-gray-400">Ricetta 4, S.171</span></td>
+                                <td>Indirekt<br>(Poolish + Water Roux)</td>
+                                <td><strong>Poolish:</strong> 100 g Tipo 0 forte (14% Prot.)<br><strong>Roux:</strong> 50 g Reismehl<br><strong>Impasto:</strong> 1000 g Tipo 2</td>
+                                <td><strong>Poolish:</strong> 1,5 g<br><strong>Impasto:</strong> 1 g<br><span class="text-xs">Frischhefe</span></td>
+                                <td><strong>Poolish:</strong> 100 g<br><strong>Roux:</strong> 200 g<br><strong>Impasto:</strong> 700 g (70%)<br><span class="badge badge-sm badge-water-cold">kalt</span></td>
+                                <td>27 g</td>
+                                <td>30 g Olivenöl<br>5 g Malz</td>
+                                <td><span class="badge badge-success">5 Std.</span> Poolish RT<br><span class="badge badge-info">18 Std.</span> Kühlschrank<br><span class="badge badge-warning">1+3 Std.</span> acclimatare + appretto<br><em>Resa: Panetti à 250 g</em></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-purple-50 p-3 rounded-lg">
+                    <strong>📝 Glossar:</strong> 
+                    <strong>Biga</strong> = Vorteig mit 50% Hydratation, 16–48 Std. Kühlschrank | 
+                    <strong>Poolish</strong> = Flüssiger Vorteig (1:1 Mehl:Wasser), 5 Std. RT | 
+                    <strong>Puntata</strong> = Erste Ruhe in Masse | 
+                    <strong>Appretto</strong> = Zweite Ruhe nach Portionierung | 
+                    <strong>Enkir</strong> = Einkorn (Urgetreide) | 
+                    <strong>Farro</strong> = Dinkel
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== STANDARD MEHL ===================== -->
+    <div id="standard" class="flour-card card bg-white shadow-xl mb-6" data-flour="standard haushaltsmehl" data-time="kurz" data-water="" data-yeast="frisch">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-standard')">
+                <div class="badge badge-lg bg-blue-500 text-white font-bold px-4 py-3 text-lg">Standard</div>
+                <div>
+                    <h2 class="card-title text-xl">Standard Haushaltsmehl (Weissmehl)</h2>
+                    <p class="text-sm text-gray-500">Einfach & schnell | Mehl aus dem Supermarkt | Ideal für Anfänger</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-standard">▼</span>
+            </div>
+            <div id="sec-standard" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-blue-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Pizzateig klein (28 cm Ø)<br><span class="text-xs text-gray-400">Pizza_Teig.pdf</span></td>
+                                <td>200 g Mehl<br><span class="text-xs">(ersetzbar durch Dinkel oder Mehlmischung)</span></td>
+                                <td>¼ Würfel Frischhefe<br><span class="text-xs">(ca. 10 g)</span></td>
+                                <td>125 ml<br><span class="badge badge-sm badge-water-warm">lauwarm (empfohlen)</span></td>
+                                <td>½ KL</td>
+                                <td>1 EL Olivenöl</td>
+                                <td><span class="badge badge-warning">bis verdoppelt</span> RT, zugedeckt</td>
+                            </tr>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Pizzateig gross (Blech)<br><span class="text-xs text-gray-400">Pizza_Teig.pdf</span></td>
+                                <td>400 g Mehl<br><span class="text-xs">(ersetzbar durch Dinkel oder Mehlmischung; bis 100 g durch Hülsenfrüchtemehl)</span></td>
+                                <td>½ Würfel Frischhefe<br><span class="text-xs">(ca. 20 g)</span></td>
+                                <td>250 ml<br><span class="badge badge-sm badge-water-warm">lauwarm (empfohlen)</span></td>
+                                <td>1 KL</td>
+                                <td>2 EL Olivenöl</td>
+                                <td><span class="badge badge-warning">bis verdoppelt</span> RT, zugedeckt</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-blue-50 p-3 rounded-lg">
+                    <strong>📝 Tipp:</strong> Bis zu 100 g des Mehls durch <strong>Hülsenfrüchtemehl</strong> (Linsen, Kichererbsen) ersetzen für mehr Protein und Ballaststoffe. Auch <strong>Dinkelmehl</strong> oder Mehlmischungen möglich.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== GLUTENFREI ===================== -->
+    <div id="glutenfrei" class="flour-card card bg-white shadow-xl mb-6" data-flour="glutenfrei linsen" data-time="kurz" data-water="" data-yeast="trocken">
+        <div class="card-body">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleSection('sec-glutenfrei')">
+                <div class="badge badge-lg bg-pink-500 text-white font-bold px-4 py-3 text-lg">Glutenfrei</div>
+                <div>
+                    <h2 class="card-title text-xl">Glutenfreier Pizzateig – Linsenmehl</h2>
+                    <p class="text-sm text-gray-500">Ohne Weizenmehl | Proteinreich | Von Betty Bossi</p>
+                </div>
+                <span class="ml-auto text-2xl collapse-icon" id="icon-sec-glutenfrei">▼</span>
+            </div>
+            <div id="sec-glutenfrei" class="mt-4">
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                            <tr class="bg-pink-50">
+                                <th>Rezept / Quelle</th>
+                                <th>Mehl</th>
+                                <th>Hefe</th>
+                                <th>Wasser</th>
+                                <th>Salz</th>
+                                <th>Sonstiges</th>
+                                <th>Ruhezeit</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="recipe-row">
+                                <td class="font-semibold">Glutenfreie Linsen-Pizza<br><span class="text-xs text-gray-400">Betty Bossi</span></td>
+                                <td>100 g gelbe Linsen<br><span class="text-xs">(im Cutter fein gemahlen)</span></td>
+                                <td>7 g Trockenhefe<br><span class="text-xs">(1 Päckli)</span></td>
+                                <td>–<br><span class="text-xs">(Feuchtigkeit aus Quark)</span></td>
+                                <td>¼ TL</td>
+                                <td>150 g Magerquark<br>130 g geriebener Gruyère</td>
+                                <td><span class="badge badge-warning">keine Ruhezeit</span><br>direkt auswallen & backen</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3 text-sm text-gray-600 bg-pink-50 p-3 rounded-lg">
+                    <strong>📝 Hinweis:</strong> Kein klassischer Hefeteig! Linsen im Cutter fein mahlen, mit Quark, Käse, Hefe und Salz mischen. Zwischen Backpapieren rund (30 cm Ø) auswallen. Backen: ca. 20 Min. bei 240°C auf unterster Rille. <strong>⚠️ Wurstwaren-Zutatenliste prüfen – kann Gluten enthalten!</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== PIZZA NAPOLETANA GUIDE ===================== -->
+    <div id="napoletana" class="card bg-white shadow-xl mb-6 border-2 border-orange-400">
+        <div class="card-body">
+            <div class="flex items-center gap-3 mb-2">
+                <span class="text-4xl">🇮🇹</span>
+                <div>
+                    <h2 class="card-title text-2xl text-orange-700">Pizza Napoletana – Der komplette Leitfaden</h2>
+                    <p class="text-sm text-gray-500">Schritt für Schritt zur original neapolitanischen Pizza im Heimofen – basierend auf dem Disciplinare, Meyerhans Profirezept & Cookbook Pizza Home-made</p>
+                </div>
+            </div>
+
+            <!-- Was macht eine echte Napoletana aus? -->
+            <div class="bg-orange-50 rounded-xl p-5 mb-5">
+                <h3 class="font-bold text-lg text-orange-800 mb-3">🎯 Was macht eine echte Pizza Napoletana aus?</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-lg p-3 shadow-sm">
+                        <div class="text-2xl mb-1">📏</div>
+                        <h4 class="font-semibold text-sm">Dimensionen (Disciplinare)</h4>
+                        <ul class="text-sm text-gray-600 mt-1 list-disc pl-4">
+                            <li>Durchmesser: <strong>ca. 35 cm</strong></li>
+                            <li>Mitte: nur <strong>0,4 cm</strong> dick</li>
+                            <li>Cornicione (Rand): <strong>1–2 cm</strong> hoch</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm">
+                        <div class="text-2xl mb-1">🤌</div>
+                        <h4 class="font-semibold text-sm">Charakter</h4>
+                        <ul class="text-sm text-gray-600 mt-1 list-disc pl-4">
+                            <li><strong>Morbida e ripiegabile</strong> – weich und faltbar</li>
+                            <li>Hoher, luftiger Cornicione</li>
+                            <li>Leicht verkohlt (Leopardenmuster)</li>
+                            <li>Feucht in der Mitte, nie trocken</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 shadow-sm">
+                        <div class="text-2xl mb-1">⏱️</div>
+                        <h4 class="font-semibold text-sm">Lievitazione (Disciplinare)</h4>
+                        <ul class="text-sm text-gray-600 mt-1 list-disc pl-4">
+                            <li>Total <strong>8 Std.</strong> bei 25°C</li>
+                            <li>Phase 1: <strong>2 Std.</strong> Puntata (in Masse)</li>
+                            <li>Phase 2: <strong>6 Std.</strong> Appretto (Kugeln)</li>
+                        </ul>
+                    </div>
+                </div>
+                <p class="text-xs text-orange-600 mt-3 italic">
+                    ⚠️ Wichtig: Die «verace pizza napoletana» (echte neapolitanische Pizza) bezieht sich laut Disciplinare nur auf <strong>Margherita</strong> und <strong>Marinara</strong>. Alles andere ist – streng genommen – eine «Pizza Napoletana-Stil».
+                </p>
+            </div>
+
+            <!-- SCHRITT 1: Zutaten -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 1 – Die richtigen Zutaten 🛒
+                </div>
+                <div class="collapse-content bg-white pt-4">
+                    <h4 class="font-semibold mb-2">Teig (für ca. 4 Pizzen à 280 g)</h4>
+                    <div class="overflow-x-auto mb-4">
+                        <table class="table table-sm table-zebra w-full">
+                            <thead><tr class="bg-orange-50"><th>Zutat</th><th>Menge</th><th>Worauf achten?</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-semibold">Mehl</td>
+                                    <td>1 kg</td>
+                                    <td>
+                                        <strong>Tipo 00 oder «Verace Napule»</strong> (13,7% Protein) von Meyerhans.<br>
+                                        <span class="text-sm text-gray-500">Alternativ: Tipo 0 «Masaniello» oder Manitoba für längere Gare. Je höher der Proteingehalt (W-Wert), desto mehr Wasser verträgt das Mehl und desto länger kann der Teig gehen.</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Wasser</td>
+                                    <td>650 ml</td>
+                                    <td>
+                                        <strong>65% Hydratation.</strong> Für Hausofen ideal.<br>
+                                        <span class="text-sm text-gray-500">Profis im Holzofen gehen auf 60–70%. Kaltes Wasser bremst die Fermentation und gibt dem Teig mehr Zeit zur Entwicklung.</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Hefe</td>
+                                    <td>2–6 g frisch<br><span class="text-xs">(oder 2 g trocken)</span></td>
+                                    <td>
+                                        <strong>Weniger = besser!</strong><br>
+                                        <span class="text-sm text-gray-500">6 g für 8 Std. Gare bei Raumtemperatur. 2–3 g für 24 Std. im Kühlschrank. Die Hefemenge variiert auch je nach Jahreszeit/Raumtemperatur.</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Salz</td>
+                                    <td>25 g</td>
+                                    <td>
+                                        <strong>2,5% vom Mehl.</strong> Meersalz oder Steinsalz.<br>
+                                        <span class="text-sm text-gray-500">Salz immer erst nach 5 Min. Kneten zugeben – es hemmt die Hefe und stört die Glutenbildung, wenn es zu früh dazukommt.</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Olivenöl</td>
+                                    <td>wenig</td>
+                                    <td>
+                                        <span class="text-sm text-gray-500">Zum Bestreichen des Teigs nach dem Kneten (nicht im Teig selbst bei klassischer Napoletana). Verhindert Austrocknung.</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h4 class="font-semibold mb-2">Belag – Margherita</h4>
+                    <div class="overflow-x-auto">
+                        <table class="table table-sm table-zebra w-full">
+                            <thead><tr class="bg-red-50"><th>Zutat</th><th>Menge (pro Pizza)</th><th>Worauf achten?</th></tr></thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-semibold">Tomatensauce</td>
+                                    <td>60–80 g</td>
+                                    <td><strong>San Marzano Tomaten</strong> – passiert oder von Hand zerdrückt, leicht gesalzen. Nicht kochen, nur roh verwenden! Kein Tomatenpüree.</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Mozzarella</td>
+                                    <td>80–100 g</td>
+                                    <td><strong>Fior di Latte</strong> (Kuhmilch) oder <strong>Mozzarella di Bufala</strong>. In Stücke reissen, nicht schneiden. Gut abtropfen lassen!</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Basilikum</td>
+                                    <td>4–5 Blätter</td>
+                                    <td>Frisch, <strong>nach dem Backen</strong> auflegen (oder Blätter vor dem Backen unter den Käse legen, damit sie nicht verbrennen).</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-semibold">Olivenöl</td>
+                                    <td>1 Faden</td>
+                                    <td>Extra Vergine, nach dem Backen einen Faden darüber ziehen.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHRITT 2: Teig kneten -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 2 – Teig kneten (Impasto) 🫳
+                </div>
+                <div class="collapse-content bg-white pt-4">
+                    <p class="mb-3 text-sm text-gray-600">Es gibt zwei bewährte Methoden. Die <strong>Fermentationskneten-Methode</strong> (Meyerhans Profirezept) ist besonders empfehlenswert für Anfänger, weil das Mehl das Wasser besser aufnimmt.</p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Methode A: Fermentationskneten -->
+                        <div class="border-2 border-orange-300 rounded-xl p-4 bg-orange-50">
+                            <h4 class="font-bold text-orange-700 mb-3">🅰️ Fermentationskneten (empfohlen)</h4>
+                            <p class="text-xs text-gray-500 mb-3">Quelle: Datenblatt Verace Napule, Meyerhans Mühlen</p>
+                            <div class="space-y-3">
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-orange-500 text-white font-bold shrink-0">1</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Erste Phase</p>
+                                        <p class="text-sm"><strong>520 ml Wasser</strong> + <strong>330 g Mehl</strong> in die Schüssel.<br>
+                                        → <strong>10 Min. kneten</strong>, dann <strong>5–7 Min. Pause</strong>.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-orange-500 text-white font-bold shrink-0">2</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Zweite Phase</p>
+                                        <p class="text-sm"><strong>330 g Mehl</strong> + <strong>Hefe</strong> (6 g frisch / 2 g trocken) zugeben.<br>
+                                        → <strong>10 Min. kneten</strong>, dann <strong>5–7 Min. Pause</strong>.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-orange-500 text-white font-bold shrink-0">3</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Dritte Phase</p>
+                                        <p class="text-sm">Restliches Mehl (<strong>340 g</strong>) + <strong>25 g Salz</strong> + <strong>130 ml Wasser</strong>.<br>
+                                        → <strong>10 Min. kneten</strong> bis glatt und elastisch.</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-lg p-2 text-xs text-gray-600">
+                                    💡 <strong>Vorteil:</strong> Das Mehl hat zwischen den Phasen Zeit, das Wasser aufzunehmen. Ergebnis: geschmeidiger Teig, bessere Glutenentwicklung.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Methode B: Direkte Methode -->
+                        <div class="border-2 border-blue-300 rounded-xl p-4 bg-blue-50">
+                            <h4 class="font-bold text-blue-700 mb-3">🅱️ Direkte Methode (klassisch)</h4>
+                            <p class="text-xs text-gray-500 mb-3">Quelle: Cookbook Pizza Home-made, S.135–138</p>
+                            <div class="space-y-3">
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-blue-500 text-white font-bold shrink-0">1</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Mischen</p>
+                                        <p class="text-sm">Mehl + Wasser (nur die Hälfte!) + Hefe in Schüssel.<br>
+                                        → Wasser <strong>schluckweise</strong> zugeben, nie alles auf einmal.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-blue-500 text-white font-bold shrink-0">2</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Salz zugeben</p>
+                                        <p class="text-sm">Nach ca. 5 Min. <strong>Salz</strong> einarbeiten. Restliches Wasser peu à peu zugeben.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-blue-500 text-white font-bold shrink-0">3</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Pause + Falten</p>
+                                        <p class="text-sm"><strong>5–10 Min. Pause</strong> (zugedeckt). Dann <strong>2–3 kräftige Faltungen</strong> (Slap & Fold) um Luft einzuarbeiten.</p>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="badge badge-lg bg-blue-500 text-white font-bold shrink-0">4</div>
+                                    <div>
+                                        <p class="font-semibold text-sm">Fertig kneten</p>
+                                        <p class="text-sm">Nochmals 5–6 Min. energisch kneten bis der Teig <strong>glatt und elastisch</strong> ist und sich vom Untergrund löst.</p>
+                                    </div>
+                                </div>
+                                <div class="bg-white rounded-lg p-2 text-xs text-gray-600">
+                                    💡 <strong>Tipp bei hoher Hydratation (>65%):</strong> Schnell arbeiten, damit der Teig nicht an den Fingern klebt. Bei Rissen sofort Pause machen!
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHRITT 3: Ruhen & Gären -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 3 – Ruhen & Gären (Maturazione & Lievitazione) ⏳
+                </div>
+                <div class="collapse-content bg-white pt-4">
+                    <p class="text-sm text-gray-600 mb-4">Die Ruhezeit ist der <strong>wichtigste Faktor</strong> für Geschmack und Verdaulichkeit. Du hast zwei Optionen:</p>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
+                        <!-- Option A: Schnell -->
+                        <div class="border rounded-xl p-4 bg-yellow-50">
+                            <h4 class="font-bold text-yellow-800 mb-2">⚡ Option A: Gleicher Tag (8 Std.)</h4>
+                            <p class="text-xs text-gray-500 mb-2">Disciplinare-Methode bei 25°C | 6 g Hefe</p>
+                            <ol class="text-sm space-y-2 list-decimal pl-5">
+                                <li>Teig mit <strong>Olivenöl bestreichen</strong> (nicht trocknen lassen)</li>
+                                <li><strong>5–6 Std. ruhen</strong> lassen in Masse (Puntata), zugedeckt bei Raumtemperatur</li>
+                                <li><strong>Teigkugeln à 280 g</strong> formen (Pirlatura – Teig mit den Handflächen zu glatten Kugeln rollen)</li>
+                                <li>Kugeln in Behälter mit <strong>4–6 cm Abstand</strong> legen, zugedeckt</li>
+                                <li><strong>2–3 Std. Appretto</strong> (zweite Gare) – fertig wenn Kugeln sich berühren</li>
+                            </ol>
+                            <div class="mt-2 text-xs bg-white p-2 rounded">📅 <strong>Zeitplan:</strong> Morgens um 9 Uhr kneten → 15 Uhr Kugeln formen → 17–18 Uhr Pizza backen</div>
+                        </div>
+
+                        <!-- Option B: Langzeitgare -->
+                        <div class="border-2 border-green-400 rounded-xl p-4 bg-green-50">
+                            <h4 class="font-bold text-green-800 mb-2">🌟 Option B: Kühlschrank 24 Std. (empfohlen!)</h4>
+                            <p class="text-xs text-gray-500 mb-2">Cookbook-Methode | 2–4 g Hefe | Viel besser im Geschmack</p>
+                            <ol class="text-sm space-y-2 list-decimal pl-5">
+                                <li>Teig eine <strong>schnelle Faltung</strong> geben</li>
+                                <li>In Schüssel mit Folie zudecken → <strong>24 Std. in den Kühlschrank</strong> (Maturazione)</li>
+                                <li>Aus dem Kühlschrank nehmen, <strong>ca. 1 Std. akklimatisieren</strong> lassen</li>
+                                <li><strong>Teigkugeln à 250–280 g</strong> formen</li>
+                                <li><strong>4 Std. Appretto</strong> bei Raumtemperatur, zugedeckt</li>
+                            </ol>
+                            <div class="mt-2 text-xs bg-white p-2 rounded">📅 <strong>Zeitplan:</strong> Abends um 22 Uhr kneten → nächster Tag ab 17 Uhr Kugeln formen → 21 Uhr Pizza backen</div>
+                            <div class="mt-1 text-xs bg-green-100 p-2 rounded font-semibold text-green-700">✅ Restteig bis zu 72 Std. im Kühlschrank haltbar!</div>
+                        </div>
+                    </div>
+
+                    <div class="alert bg-amber-50 border-amber-300">
+                        <span class="text-xl">🔬</span>
+                        <div>
+                            <h4 class="font-bold text-amber-800 text-sm">Warum lange Gare?</h4>
+                            <p class="text-xs text-amber-700">Bei langer, kalter Fermentation bauen Enzyme komplexe Zucker und Proteine ab. Das Ergebnis: <strong>mehr Geschmack</strong> (Umami, leichte Säure), <strong>bessere Verdaulichkeit</strong>, <strong>luftigerer Cornicione</strong>. Der Teig im Hausofen muss dies kompensieren, weil die Backtemperatur niedriger ist als im Holzofen.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHRITT 4: Formen / Stesura -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 4 – Formen & Ausbreiten (Stesura) 🤲
+                </div>
+                <div class="collapse-content bg-white pt-4">
+                    <p class="text-sm text-gray-600 mb-3">Die Stesura ist laut dem Cookbook «ein heiliges Ritual» – hier entscheidet sich, ob die Pizza gelingt. <strong>Kein Nudelholz!</strong> Nur mit den Händen.</p>
+
+                    <div class="steps steps-vertical lg:steps-horizontal w-full mb-4">
+                        <div class="step step-warning">
+                            <div class="text-left mt-2">
+                                <p class="font-semibold text-sm">Mehl bestäuben</p>
+                                <p class="text-xs text-gray-500">Arbeitsfläche leicht mit Mehl bestäuben (Semola oder Reismehl ideal). Teigkugel vorsichtig darauflegen.</p>
+                            </div>
+                        </div>
+                        <div class="step step-warning">
+                            <div class="text-left mt-2">
+                                <p class="font-semibold text-sm">Mitte drücken</p>
+                                <p class="text-xs text-gray-500">Mit den <strong>Fingerspitzen</strong> (nicht Handballen!) von der Mitte nach aussen drücken. <strong>Den Rand (1–2 cm) nie berühren!</strong></p>
+                            </div>
+                        </div>
+                        <div class="step step-warning">
+                            <div class="text-left mt-2">
+                                <p class="font-semibold text-sm">Luft zum Rand</p>
+                                <p class="text-xs text-gray-500">Alle Gasblasen <strong>gezielt zum Cornicione</strong> schieben. Diese Luft macht den Rand beim Backen gross und luftig.</p>
+                            </div>
+                        </div>
+                        <div class="step step-warning">
+                            <div class="text-left mt-2">
+                                <p class="font-semibold text-sm">Rund formen</p>
+                                <p class="text-xs text-gray-500">Pizza auf den Handrücken drehen und sanft dehnen. Gleichmässig dünn (<strong>0,4 cm Mitte</strong>), ca. <strong>30–35 cm Ø</strong>.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="bg-red-50 rounded-lg p-3">
+                            <h5 class="font-bold text-red-700 text-sm">❌ Häufige Fehler</h5>
+                            <ul class="text-xs text-red-600 list-disc pl-4 mt-1 space-y-1">
+                                <li>Nudelholz benutzen (zerstört Luftblasen)</li>
+                                <li>Den Rand platt drücken (kein Cornicione!)</li>
+                                <li>Teig ziehen/dehnen statt drücken (reisst)</li>
+                                <li>Zu viel Mehl (macht den Boden mehlig)</li>
+                                <li>Teig nicht genug aufgegangen (nicht formbar)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-3">
+                            <h5 class="font-bold text-green-700 text-sm">✅ Profi-Tipps</h5>
+                            <ul class="text-xs text-green-600 list-disc pl-4 mt-1 space-y-1">
+                                <li>Je besser die Gare, desto leichter die Stesura</li>
+                                <li>Gleichmässige, rhythmische Bewegungen</li>
+                                <li>Semola rimacinata oder Reismehl verhindert Kleben besser als Weizenmehl</li>
+                                <li>Sofort belegen & ab in den Ofen – nicht warten!</li>
+                                <li>Übung macht den Meister – die ersten 10 werden nicht perfekt!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHRITT 5: Belegen -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 5 – Belegen (Farcitura) 🍅
+                </div>
+                <div class="collapse-content bg-white pt-4">
+                    <p class="text-sm text-gray-600 mb-3">Weniger ist mehr! Die Farcitura schützt den Teig vor dem Verbrennen und gibt Feuchtigkeit – aber zu viel Belag macht den Boden matschig.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="border rounded-xl p-4">
+                            <h4 class="font-bold text-red-700 mb-2">🔴 Margherita</h4>
+                            <ol class="text-sm list-decimal pl-5 space-y-1">
+                                <li><strong>Tomatensauce</strong> mit Löffel spiralförmig von der Mitte nach aussen verteilen (Rand frei lassen!)</li>
+                                <li><strong>Mozzarella</strong> in Stücke reissen, gleichmässig verteilen</li>
+                                <li>Ein paar <strong>Basilikumblätter</strong> unter den Käse legen</li>
+                                <li>Ein dünner Faden <strong>Olivenöl</strong></li>
+                            </ol>
+                            <p class="text-xs text-gray-400 mt-2">Tipp: San Marzano Tomaten mit einer Prise Salz zerdrücken – nicht pürieren, leicht stückig lassen.</p>
+                        </div>
+                        <div class="border rounded-xl p-4">
+                            <h4 class="font-bold text-yellow-700 mb-2">⚪ Marinara</h4>
+                            <ol class="text-sm list-decimal pl-5 space-y-1">
+                                <li><strong>Tomatensauce</strong> verteilen</li>
+                                <li><strong>Knoblauch</strong> in dünnen Scheiben darauf</li>
+                                <li><strong>Oregano</strong> darüber streuen</li>
+                                <li>Grosszügig <strong>Olivenöl Extra Vergine</strong></li>
+                            </ol>
+                            <p class="text-xs text-gray-400 mt-2">Kein Käse! Die einfachste und älteste Variante – hier muss der Teig perfekt sein.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 bg-yellow-50 p-3 rounded-lg text-sm">
+                        <strong>📏 Goldene Regel Belag:</strong> Ca. <strong>150–180 g Gesamtbelag</strong> pro Pizza (nicht mehr!). Der Belag darf den Teigboden in der Mitte nicht beschweren, sonst sackt die Pizza ein.
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHRITT 6: Backen -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 6 – Backen (Cottura) 🔥
+                </div>
+                <div class="collapse-content bg-white pt-4">
+
+                    <div class="alert bg-red-50 border-red-300 mb-4">
+                        <span class="text-xl">🔑</span>
+                        <div>
+                            <h4 class="font-bold text-red-800 text-sm">Das Geheimnis: Die Pietra Refrattaria (Pizzastein)</h4>
+                            <p class="text-xs text-red-700">Eine Pietra Refrattaria (Pizzastein aus Cordierit, Schamott oder Biscotto di Sorrento) ist <strong>absolut unverzichtbar</strong>. Sie speichert enorme Hitze und gibt sie gleichmässig an den Teigboden ab – der einzige Weg, im Hausofen eine Näherung an die Holzofenpizza zu erreichen.</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto mb-4">
+                        <table class="table table-sm w-full">
+                            <thead><tr class="bg-orange-50"><th>Setting</th><th>Temperatur</th><th>Backzeit</th><th>Hinweise</th></tr></thead>
+                            <tbody>
+                                <tr class="font-semibold bg-green-50">
+                                    <td>🏠 Hausofen mit Pizzastein</td>
+                                    <td><strong>250°C Maximum</strong><br>(Ober-/Unterhitze statisch)</td>
+                                    <td><strong>5 Min. unten</strong><br>+ <strong>2 Min. unter dem Grill</strong></td>
+                                    <td>Stein mindestens <strong>30–40 Min. vorheizen</strong> (kalt einlegen!). Stein auf unterste Schiene. Zum Schluss unter den Grill für Leopardenmuster.</td>
+                                </tr>
+                                <tr>
+                                    <td>🏠 Hausofen ohne Stein</td>
+                                    <td>220–250°C</td>
+                                    <td>10–15 Min.</td>
+                                    <td>Blech mit Backpapier, untere Hälfte. Ergebnis ist gut, aber nie so knusprig wie mit Stein.</td>
+                                </tr>
+                                <tr>
+                                    <td>🔥 Pizzaofen (Ooni etc.)</td>
+                                    <td>400–485°C</td>
+                                    <td>60–90 Sek.</td>
+                                    <td>Alle 20 Sek. drehen! Hier kommt man der echten Napoletana am nächsten.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="bg-blue-50 rounded-lg p-3">
+                            <h5 class="font-bold text-blue-700 text-sm">🧊 Pizzastein-Pflege</h5>
+                            <p class="text-xs text-gray-600 mt-1">Nie ölen! Nur mit Bürste oder Schaber reinigen. Eingebranntes auf höchster Stufe im Ofen «ausbrennen». Kein Spülmittel – der Stein ist porös und saugt Chemie auf.</p>
+                        </div>
+                        <div class="bg-amber-50 rounded-lg p-3">
+                            <h5 class="font-bold text-amber-700 text-sm">🍕 Pala (Pizzaschaufel)</h5>
+                            <p class="text-xs text-gray-600 mt-1">Zwei Typen: <strong>Einschiebe-Pala</strong> (35 cm, gelocht) zum Einführen und eine <strong>kleine Dreh-Pala</strong> zum Wenden im Ofen und Herausnehmen.</p>
+                        </div>
+                        <div class="bg-green-50 rounded-lg p-3">
+                            <h5 class="font-bold text-green-700 text-sm">✅ Woran erkenne ich «fertig»?</h5>
+                            <p class="text-xs text-gray-600 mt-1">Cornicione golden bis leicht verkohlt (Leopardenmuster). Boden fest und knusprig, lässt sich anheben. Käse geschmolzen und leicht gebräunt. Mitte noch feucht.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 bg-gray-800 text-white rounded-xl p-4">
+                        <h5 class="font-bold text-orange-300 mb-2">🧪 Was passiert im Ofen? (Wissenschaft)</h5>
+                        <p class="text-xs text-gray-300">Laut einer in PubMed veröffentlichten Studie (zitiert im Cookbook): Die <strong>weiche Konsistenz des Cornicione</strong> entsteht durch Kurzzeit-Backen bei hoher Temperatur (Holzofen). Im Hausofen (niedrigere Temperatur, längere Backzeit) wird die Kruste härter. Gegenmassnahme: <strong>Höhere Hydratation</strong> (65–70%) und Verwendung von <strong>vorgelatinisierter Stärke</strong> (Water Roux Technik) können die weiche Textur im Hausofen verbessern.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCHRITT 7: Servieren -->
+            <div class="collapse collapse-arrow bg-base-100 border border-orange-200 mb-3">
+                <input type="checkbox" checked />
+                <div class="collapse-title font-bold text-lg bg-orange-100 text-orange-800">
+                    Schritt 7 – Servieren & Geniessen 🍽️
+                </div>
+                <div class="collapse-content bg-white pt-4">
+                    <div class="flex flex-wrap gap-4">
+                        <div class="flex-1 min-w-[200px]">
+                            <h5 class="font-semibold text-sm mb-2">Sofort servieren!</h5>
+                            <ul class="text-sm text-gray-600 list-disc pl-5 space-y-1">
+                                <li>Pizza Napoletana wird <strong>sofort</strong> gegessen – nie stehen lassen</li>
+                                <li>Frisches <strong>Basilikum</strong> und ein Faden <strong>Olivenöl Extra Vergine</strong> darüber</li>
+                                <li>Auf einem <strong>Holzbrett</strong> servieren (nicht schneiden!)</li>
+                                <li>Traditionell: mit den Händen falten und essen («a libretto»)</li>
+                            </ul>
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <h5 class="font-semibold text-sm mb-2">Dazu passt:</h5>
+                            <ul class="text-sm text-gray-600 list-disc pl-5 space-y-1">
+                                <li>🍺 Helles Bier (Lager, Pilsner)</li>
+                                <li>🍷 Leichter Rotwein (Lacryma Christi, Aglianico)</li>
+                                <li>🥗 Einfacher Salat mit Rucola</li>
+                                <li>💧 Wasser mit Zitrone</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zusammenfassung Timeline -->
+            <div class="bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl p-5 mt-4">
+                <h3 class="font-bold text-lg mb-3">📋 Zusammenfassung – Dein Pizza-Napoletana-Tag (24h Methode)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="bg-white/20 backdrop-blur rounded-lg p-3">
+                        <div class="text-xs opacity-80">Vorabend 22:00</div>
+                        <div class="font-bold">Teig kneten</div>
+                        <div class="text-xs">1 kg Mehl, 650 ml Wasser, 3 g Hefe, 25 g Salz → ab in den Kühlschrank</div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur rounded-lg p-3">
+                        <div class="text-xs opacity-80">Nächster Tag 17:00</div>
+                        <div class="font-bold">Kugeln formen</div>
+                        <div class="text-xs">Aus Kühlschrank → 1 Std. akklimatisieren → Kugeln à 280 g → zugedeckt 4 Std.</div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur rounded-lg p-3">
+                        <div class="text-xs opacity-80">20:30</div>
+                        <div class="font-bold">Ofen + Stein vorheizen</div>
+                        <div class="text-xs">Pizzastein einlegen, Ofen auf Maximum (250°C+), mindestens 30–40 Min.</div>
+                    </div>
+                    <div class="bg-white/20 backdrop-blur rounded-lg p-3">
+                        <div class="text-xs opacity-80">21:00</div>
+                        <div class="font-bold">Formen, Belegen, Backen!</div>
+                        <div class="text-xs">Stesura → Belag → 5+2 Min. backen → Basilikum & Öl → Sofort essen! 🍕</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quellen -->
+            <div class="mt-4 text-xs text-gray-400">
+                <strong>Quellen:</strong>
+                <a href="https://myaidrive.com/kxo2mfk8iuBiQUD47mcbmF/Datenblatt_N.pdf" class="link" target="_blank">Datenblatt Verace Napule (Meyerhans)</a> |
+                <a href="https://myaidrive.com/EfimmFfHjGrXw8FBRm5CXK/Datenblatter.pdf" class="link" target="_blank">Datenblätter u'Vesuvio & Masaniello</a> |
+                <a href="https://myaidrive.com/caUWcKZ6WMpDpQo9KVz7MF/Cookbook_Piz.pdf?pdfPage=37" class="link" target="_blank">Cookbook Pizza Home-made, S.33–145</a> |
+                <a href="https://myaidrive.com/BK6WEbRPGNzWp2N2/1-Das-erste-.pdf?pdfPage=142" class="link" target="_blank">Das erste Kochbuch, S.142</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== VERGLEICHSTABELLE ===================== -->
+    <div class="card bg-white shadow-xl mb-6">
+        <div class="card-body">
+            <h2 class="card-title text-xl mb-4">📊 Schnellvergleich – Alle Mehlsorten auf einen Blick</h2>
+            <div class="overflow-x-auto">
+                <table class="table table-zebra table-sm w-full">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th>Mehlsorte</th>
+                            <th>Protein</th>
+                            <th>Wasser / kg</th>
+                            <th>Hefe (kurz, 2–3h)</th>
+                            <th>Hefe (lang, 12–48h)</th>
+                            <th>Ruhezeit</th>
+                            <th>Charakter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="font-bold text-red-600">Tipo 00</td><td>9–11%</td><td>550–600 ml</td><td>20–25 g</td><td>2–3 g</td><td>8–24 Std.</td><td>Dünn, knusprig, fein</td></tr>
+                        <tr><td class="font-bold text-orange-600">Tipo 0</td><td>11–12%</td><td>600–650 ml</td><td>15–20 g</td><td>1–2 g</td><td>12–24 Std.</td><td>Fest, elastisch</td></tr>
+                        <tr><td class="font-bold text-amber-600">Tipo 1</td><td>12–13%</td><td>650–700 ml</td><td>10–15 g</td><td>0,5–2 g</td><td>24+ Std.</td><td>Rustikal, gesündeste Wahl</td></tr>
+                        <tr><td class="font-bold text-green-600">Manitoba</td><td>13–15%</td><td>650–750 ml</td><td>15–20 g</td><td>1–2 g</td><td>12–48 Std.</td><td>Luftig, elastisch, Langzeit</td></tr>
+                        <tr><td class="font-bold text-lime-600">Vollkorn/Dinkel</td><td>variiert</td><td>ca. 240 ml / 2½ T.</td><td colspan="2">1 TL Trockenhefe</td><td>1–24 Std.</td><td>Gesund, ballaststoffreich</td></tr>
+                        <tr><td class="font-bold text-pink-600">Glutenfrei (Linsen)</td><td>–</td><td>– (Quark)</td><td colspan="2">7 g Trockenhefe</td><td>keine</td><td>Proteinreich, schnell</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Source Documents -->
+    <div class="card bg-gray-50 shadow mb-6">
+        <div class="card-body p-4">
+            <h3 class="font-bold text-gray-600 mb-2">📚 Quellen</h3>
+            <ul class="text-sm text-gray-500 list-disc pl-5 space-y-1">
+                <li><a href="https://myaidrive.com/oNRhnVzesDGe4ocnrS5jEk/Pizza-Mehl-T.pdf" class="link link-primary" target="_blank">Pizza Mehl Typen und Verwendung</a> – Mehltypen-Guide mit Hefe/Wasser-Richtlinien</li>
+                <li><a href="https://myaidrive.com/EfimmFfHjGrXw8FBRm5CXK/Datenblatter.pdf" class="link link-primary" target="_blank">Datenblätter Masaniello & u'Vesuvio</a> – Meyerhans Mühlen Profirezepte (Tipo 0 & 00)</li>
+                <li><a href="https://myaidrive.com/kxo2mfk8iuBiQUD47mcbmF/Datenblatt_N.pdf" class="link link-primary" target="_blank">Datenblatt Verace Napule</a> – FIMP Neapolitanische Pizza mit Fermentationskneten</li>
+                <li><a href="https://myaidrive.com/caUWcKZ6WMpDpQo9KVz7MF/Cookbook_Piz.pdf" class="link link-primary" target="_blank">Cookbook Pizza Home-made</a> & <a href="https://myaidrive.com/3Y3y49T7htuAUL8VQUJxj9/Ricettario_P.pdf" class="link link-primary" target="_blank">Ricettario</a> – Italienische Profirezepte (Biga, Poolish, Lievito Madre)</li>
+                <li><a href="https://myaidrive.com/BK6WEbRPGNzWp2N2/1-Das-erste-.pdf?pdfPage=142" class="link link-primary" target="_blank">Das erste Kochbuch, S.142</a> – Pizza Margherita Grundrezept</li>
+                <li><a href="https://myaidrive.com/3hKUsqoryt9cjWSwsxunPm/gesunder-Piz.pdf" class="link link-primary" target="_blank">Gesunder Pizza Teig</a> – Vollkorn/Dinkel-Variante mit Fokus Bekömmlichkeit</li>
+                <li><a href="https://myaidrive.com/wYSBab8yBbf7zyXCtt5pd2/Glutenfreie-.pdf" class="link link-primary" target="_blank">Glutenfreie Linsen-Pizza</a> – Betty Bossi glutenfreie Variante</li>
+                <li><a href="https://myaidrive.com/QQDaBnMQHWhCPbWy/0-tip-topf.pdf" class="link link-primary" target="_blank">Pizza_Teig.pdf</a> – Standard-Pizzateig Grundrezept</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
+
+<footer class="footer footer-center p-4 bg-orange-600 text-white no-print">
+    <p>🍕 Pizza-Teig Rezeptsammlung – Zusammengestellt aus deiner Kochen-Bibliothek</p>
+</footer>
+
+<script>
+function toggleSection(id) {
+    const el = document.getElementById(id);
+    const icon = document.getElementById('icon-' + id);
+    if (el.style.display === 'none') {
+        el.style.display = 'block';
+        icon.textContent = '▼';
+    } else {
+        el.style.display = 'none';
+        icon.textContent = '▶';
+    }
+}
+
+function expandAll() {
+    document.querySelectorAll('[id^="sec-"]').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('.collapse-icon').forEach(el => el.textContent = '▼');
+}
+
+function collapseAll() {
+    document.querySelectorAll('[id^="sec-"]').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.collapse-icon').forEach(el => el.textContent = '▶');
+}
+
+function filterCards() {
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    const timeFilter = document.getElementById('timeFilter').value;
+    const waterFilter = document.getElementById('waterFilter').value;
+    const yeastFilter = document.getElementById('yeastFilter').value;
+    
+    document.querySelectorAll('.flour-card').forEach(card => {
+        const text = card.textContent.toLowerCase();
+        const dataTime = card.dataset.time || '';
+        const dataWater = card.dataset.water || '';
+        const dataYeast = card.dataset.yeast || '';
+        
+        let show = true;
+        if (search && !text.includes(search)) show = false;
+        if (timeFilter && !dataTime.includes(timeFilter)) show = false;
+        if (waterFilter && !dataWater.includes(waterFilter)) show = false;
+        if (yeastFilter && !dataYeast.includes(yeastFilter)) show = false;
+        
+        card.classList.toggle('hidden-card', !show);
+    });
+}
+
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('timeFilter').value = '';
+    document.getElementById('waterFilter').value = '';
+    document.getElementById('yeastFilter').value = '';
+    filterCards();
+}
+</script>
+</body>
+</html>
